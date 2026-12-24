@@ -145,6 +145,71 @@
       color: #475569;
       font-weight: 700;
     }
+    .psw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .psw-wrap input {
+      padding-right: 38px;
+    }
+    .psw-eye-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      padding: 0;
+    }
+    .psw-eye-btn:hover {
+      background: #eef5f9;
+      color: var(--text);
+    }
+    .rp-input-wrap {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .rp-input-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
+    }
+    .rp-prefix {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 11px;
+      background: #f1f5f9;
+      border-right: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--primary);
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .rp-input-wrap input {
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex: 1;
+      min-width: 0;
+    }
     .user-strip {
       display: flex;
       align-items: center;
@@ -543,7 +608,10 @@
           </div>
           <div class="form-field">
             <label for="bonInputJumlah">Jumlah (Rp) *</label>
-            <input id="bonInputJumlah" type="number" min="1000" step="100" placeholder="Contoh: 250000" oninput="updateRpPreview()" required />
+            <div class="rp-input-wrap">
+              <span class="rp-prefix">Rp</span>
+              <input id="bonInputJumlah" type="text" inputmode="numeric" autocomplete="off" placeholder="300.000" onkeydown="handleJumlahKeydown(event, this)" oninput="handleJumlahInput(this)" onblur="handleJumlahInput(this)" required />
+            </div>
             <div id="bonRpPreview" class="rp-preview">Rp 0</div>
           </div>
           <div class="form-field">
@@ -666,6 +734,29 @@
     </div>
   </div>
 
+  <!-- MODAL KONFIRMASI BATAL BON -->
+  <div id="modalBonCancelConfirm" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalBonCancelConfirm')">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head">
+        <span>⚠️ Konfirmasi Batal Pengajuan</span>
+        <button type="button" class="btn btn-sm btn-soft" onclick="closeModal('modalBonCancelConfirm')">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:8px;">
+          Yakin ingin membatalkan pengajuan Bon Saldo Kas ini?
+        </div>
+        <div id="bonCancelSummaryBox" style="background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;text-align:left;line-height:1.55;"></div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:8px;">
+          Status pengajuan akan berubah menjadi <b>DIBATALKAN</b>.
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:center;">
+        <button type="button" class="btn btn-soft" onclick="closeModal('modalBonCancelConfirm')">Tidak</button>
+        <button type="button" id="btnConfirmCancelBon" class="btn btn-danger" onclick="confirmCancelBonEntry()">✖ Ya, Batalkan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- LOADING POPUP OVERLAY -->
   <div id="loadingOverlay" class="loading-backdrop" role="status" aria-live="polite">
     <div class="loading-card">
@@ -686,7 +777,8 @@
     let pollTimer = null;
     let lastStatusById = new Map();
 
-    const BON_MODAL_IDS = ["modalBonDetail", "modalBonForm", "modalChangePsw", "modalRegisterUser"];
+    const BON_MODAL_IDS = ["modalBonDetail", "modalBonForm", "modalBonCancelConfirm", "modalChangePsw", "modalRegisterUser"];
+    let _pendingCancelBonId = "";
     const SITE_LIST = [
       ["ABN","AMBON"],["ACH","ACEH"],["BAU","PSR BAU-BAU"],["BDG","BANDUNG"],["BDU","BANDUNG UTARA"],
       ["BGR","BOGOR"],["BJN","BOJONEGORO"],["BKL","BENGKULU"],["BKS","BEKASI"],["BKT","PSR BUKITTINGGI"],
@@ -782,9 +874,14 @@
       return cleanDisp;
     }
 
+    function formatThousandsDot(val) {
+      const abs = Math.abs(Math.round(Number(val) || 0));
+      return String(abs).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
     function fmtRp(val) {
       const n = Math.round(Number(val) || 0);
-      return "Rp " + n.toLocaleString("id-ID");
+      return `${n < 0 ? "-" : ""}Rp ${formatThousandsDot(n)}`;
     }
 
     function esc(s) {
@@ -1278,8 +1375,61 @@
       openModal("modalBonDetail");
     }
 
+    function parseNominalRp(raw) {
+      let s = String(raw || "").replace(/^[\s'"]*Rp[\s.]*/i, "").trim();
+      if (!s) return 0;
+      if (/^-?\d{1,3}(?:[.,]\d{3})+(?:,\d{1,2}|\.\d{1,2})$/.test(s)) {
+        s = s.replace(/[.,]\d{1,2}$/, "");
+      } else if (/^-?\d+(?:,\d{1,2}|\.\d{1,2})$/.test(s) && !/^\d{1,3}\.\d{3}$/.test(s)) {
+        return Math.round(parseFloat(s.replace(",", ".")) || 0);
+      }
+      const digits = s.replace(/\D/g, "");
+      return digits ? (parseInt(digits, 10) || 0) : 0;
+    }
+
+    function handleJumlahKeydown(ev, el) {
+      if (!ev || !el || ev.key !== "Backspace") return;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      if (typeof start === "number" && start === end && start > 1 && el.value[start - 1] === ".") {
+        ev.preventDefault();
+        const nextVal = el.value.slice(0, start - 2) + el.value.slice(start);
+        el.value = nextVal;
+        try { el.setSelectionRange(start - 2, start - 2); } catch (_) {}
+        handleJumlahInput(el);
+      }
+    }
+
+    function handleJumlahInput(el) {
+      if (!el) return;
+      const rawVal = String(el.value || "");
+      const selStart = typeof el.selectionStart === "number" ? el.selectionStart : rawVal.length;
+      const digitsBeforeCaret = rawVal.slice(0, selStart).replace(/\D/g, "").length;
+      const num = parseNominalRp(rawVal);
+      if (num <= 0) {
+        el.value = rawVal.replace(/\D/g, "") === "0" ? "0" : "";
+        updateRpPreview();
+        return;
+      }
+      const formatted = formatThousandsDot(num);
+      el.value = formatted;
+      if (typeof el.setSelectionRange === "function") {
+        let pos = 0;
+        let seen = 0;
+        for (let i = 0; i < formatted.length; i++) {
+          if (/\d/.test(formatted[i])) {
+            seen++;
+            if (seen === digitsBeforeCaret) { pos = i + 1; break; }
+          }
+        }
+        if (digitsBeforeCaret > 0 && seen < digitsBeforeCaret) pos = formatted.length;
+        try { el.setSelectionRange(pos, pos); } catch (_) {}
+      }
+      updateRpPreview();
+    }
+
     function updateRpPreview() {
-      const val = Number(document.getElementById("bonInputJumlah").value || 0);
+      const val = parseNominalRp(document.getElementById("bonInputJumlah").value);
       document.getElementById("bonRpPreview").textContent = fmtRp(val);
     }
 
@@ -1307,7 +1457,8 @@
       document.getElementById("bonFormTitle").textContent = "✏️ Edit Pengajuan Bon Kas";
       document.getElementById("bonEditId").value = row.id_bon;
       document.getElementById("bonInputTanggal").value = fmtDateSafe(row.tanggal, row.tgl_iso) || todayParts().dmy;
-      document.getElementById("bonInputJumlah").value = String(row.jumlah || "");
+      const amt = Math.round(Number(row.jumlah) || 0);
+      document.getElementById("bonInputJumlah").value = amt > 0 ? formatThousandsDot(amt) : "";
       document.getElementById("bonInputKeperluan").value = row.keperluan || "";
       document.getElementById("bonInputTglKembali").value = row.tgl_kembali_iso || todayParts().iso;
       document.getElementById("bonFormErr").textContent = "";
@@ -1320,7 +1471,7 @@
       ev.preventDefault();
       if (!currentSession) return;
       const editId = (document.getElementById("bonEditId").value || "").trim();
-      const jumlah = Math.round(Number(document.getElementById("bonInputJumlah").value || 0));
+      const jumlah = parseNominalRp(document.getElementById("bonInputJumlah").value);
       const keperluan = (document.getElementById("bonInputKeperluan").value || "").trim();
       const tgl_kembali = (document.getElementById("bonInputTglKembali").value || "").trim();
       const errEl = document.getElementById("bonFormErr");
@@ -1359,14 +1510,31 @@
       }
     }
 
-    async function cancelBonEntry(idBon) {
+    function cancelBonEntry(idBon) {
       if (!currentSession) return;
       const row = bonRows.find((r) => r.id_bon === idBon);
       if (!row || String(row.status || "").toUpperCase() !== "PENDING") {
         showToast("Bon sudah diproses, tidak dapat dibatalkan!");
         return;
       }
-      if (!window.confirm(`Batalkan pengajuan Bon ${fmtRp(row.jumlah)} (${row.keperluan})?`)) return;
+      _pendingCancelBonId = idBon;
+      const sumEl = document.getElementById("bonCancelSummaryBox");
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <div><b>Nominal:</b> <span style="color:var(--primary);font-weight:800;">${esc(fmtRp(row.jumlah))}</span></div>
+          <div><b>Keperluan:</b> ${esc(row.keperluan || "-")}</div>
+          <div><b>Tgl Kembali:</b> ${esc(fmtDateSafe(row.tgl_kembali, row.tgl_kembali_iso))}</div>
+        `;
+      }
+      openModal("modalBonCancelConfirm");
+    }
+
+    async function confirmCancelBonEntry() {
+      const idBon = String(_pendingCancelBonId || "").trim();
+      if (!currentSession || !idBon) return;
+      const btn = document.getElementById("btnConfirmCancelBon");
+      if (btn) btn.disabled = true;
+      closeModal("modalBonCancelConfirm");
       showLoading("Membatalkan pengajuan Bon...");
       try {
         const res = await gasRpc("bon_kas_cancel", { id_bon: idBon, nik: currentSession.nik });
@@ -1374,11 +1542,13 @@
           showToast((res && res.error) || "Gagal membatalkan Bon");
           return;
         }
+        _pendingCancelBonId = "";
         await refreshBonList(false, true, false);
         showToast("Pengajuan Bon berhasil dibatalkan");
       } catch (e) {
         showToast(String(e?.message || e));
       } finally {
+        if (btn) btn.disabled = false;
         hideLoading();
       }
     }
@@ -1423,7 +1593,40 @@
       }
     }
 
+    const SVG_EYE_SHOW = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const SVG_EYE_HIDE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    function _setPasswordFieldMasked(inp, masked) {
+      if (!inp) return;
+      inp.type = masked ? "password" : "text";
+      const btn = inp.parentElement?.querySelector(".psw-eye-btn");
+      if (btn) {
+        btn.innerHTML = masked ? SVG_EYE_SHOW : SVG_EYE_HIDE;
+        btn.title = masked ? "Lihat Password" : "Sembunyikan Password";
+        btn.setAttribute("aria-label", btn.title);
+      }
+    }
+
+    function _initPasswordEyeToggles() {
+      document.querySelectorAll('input[type="password"]').forEach((inp) => {
+        if (inp.closest(".psw-wrap")) return;
+        const wrap = document.createElement("div");
+        wrap.className = "psw-wrap";
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(inp);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "psw-eye-btn";
+        btn.innerHTML = SVG_EYE_SHOW;
+        btn.title = "Lihat Password";
+        btn.setAttribute("aria-label", "Lihat Password");
+        btn.onclick = () => _setPasswordFieldMasked(inp, inp.type !== "password");
+        wrap.appendChild(btn);
+      });
+    }
+
     (function init() {
+      _initPasswordEyeToggles();
       const saved = loadSavedSession();
       if (saved) {
         currentSession = saved;
