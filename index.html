@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BON SALDO KAS</title>
+  <style>
+    :root {
+      --bg: #eef4f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #d8e2ea;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-soft: #e6f6f4;
+      --blue: #0284c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .app-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #0b1e33 0%, #0f4c5c 62%, #0f766e 100%);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(11, 30, 51, 0.22);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 15px; letter-spacing: 0.3px; }
+    .brand small { display: block; font-size: 11px; color: #cceee9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 66vw; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { height: 29px; padding: 0 9px; font-size: 11.5px; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-soft { background: #eef5f9; border-color: #cbd5e1; color: #0f172a; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-glass { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .login-card {
+      max-width: 420px;
+      width: 100%;
+      margin: 28px auto 12px;
+      padding: 18px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-field label { font-size: 11.5px; font-weight: 700; color: #334155; }
+    .form-field input, .form-field textarea, .form-field select {
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    .form-field input:focus, .form-field textarea:focus, .form-field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
+    }
+    .form-field input[readonly] {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+    }
+    .user-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, #ffffff 0%, #f5faf9 100%);
+    }
+    .user-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .user-name { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .user-sub { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-site { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .pill-pending { background: var(--warn-soft); color: #92400e; border-color: #fde68a; }
+    .pill-approved { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    .pill-rejected { background: var(--danger-soft); color: #991b1b; border-color: #fecaca; }
+    .pill-lunas { background: var(--ok-soft); color: #166534; border-color: #bbf7d0; }
+    .pill-batal { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .due-banner {
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .due-banner.overdue {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+    }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 3px; color: var(--text); }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 220px; }
+    .filter-group input, .filter-group select {
+      height: 33px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font: inherit;
+      font-size: 12px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 8px 9px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover td { background: #f1f5f9; }
+    tr.row-due td { background: #fffbeb; }
+    tr.row-overdue td { background: #fef2f2; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+    .center { text-align: center; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 1000;
+      overscroll-behavior: contain;
+      touch-action: none;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      touch-action: pan-y;
+    }
+    .modal-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.modal-open {
+      overflow: hidden !important;
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+      touch-action: none;
+    }
+    .modal-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 125px 1fr;
+      gap: 8px 10px;
+      font-size: 12.5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .detail-lbl { color: var(--muted); font-weight: 700; }
+    .detail-val { color: var(--text); font-weight: 600; word-break: break-word; }
+    .loading-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+      padding: 16px;
+    }
+    .loading-backdrop.open { display: flex; }
+    .loading-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 230px;
+      max-width: 90vw;
+      border: 1px solid var(--border);
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3.5px solid #dbeafe;
+      border-top-color: var(--primary);
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-msg { font-size: 13px; font-weight: 700; color: var(--text); }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 1600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      transition: transform 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .hint-err { color: var(--danger); font-size: 12px; font-weight: 600; margin-top: 4px; min-height: 16px; }
+    .rp-preview { font-size: 11.5px; color: var(--primary); font-weight: 700; margin-top: 2px; }
+    @media (max-width: 680px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .app-wrap { padding: 6px; }
+      .topbar { padding: 9px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">💰</div>
+        <div>
+          <h1>BON SALDO KAS</h1>
+          <small id="topSubTitle">Pengajuan &amp; Rekap Bon Saldo Kas</small>
+        </div>
+      </div>
+      <div class="top-actions" id="topBarActions" style="display:none;">
+        <button type="button" class="btn btn-glass btn-sm" id="btnRefreshData" onclick="refreshBonList(true)">🔄 Refresh</button>
+        <button type="button" class="btn btn-glass btn-sm" onclick="openChangePasswordModal()">🔑 Ganti PSW</button>
+        <button type="button" class="btn btn-glass btn-sm" onclick="logoutUser()">🚪 Keluar</button>
+      </div>
+    </header>
+
+    <!-- LOGIN SECTION -->
+    <section id="loginSection" class="card login-card">
+      <div style="margin-bottom:8px;">
+        <h2 style="margin:0;font-size:17px;">Login Karyawan</h2>
+      </div>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:12px;">
+        Masuk menggunakan <b>NIK</b> dan <b>Password</b> yang sudah terdaftar. Sesi akan tersimpan otomatis.
+      </p>
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="form-field">
+          <label for="loginNik">NIK</label>
+          <input id="loginNik" type="text" placeholder="Masukkan NIK Anda" autocomplete="username" required />
+        </div>
+        <div class="form-field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="Masukkan Password" autocomplete="current-password" required />
+        </div>
+        <div id="loginError" class="hint-err"></div>
+        <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">🔐 Masuk</button>
+      </form>
+    </section>
+
+    <!-- MAIN APP SECTION -->
+    <main id="mainSection" style="display:none;flex-direction:column;gap:10px;">
+      <section class="card user-strip">
+        <div class="user-meta">
+          <div class="user-name" id="userNamaText">-</div>
+          <div class="user-sub">
+            <span>NIK: <b id="userNikText">-</b></span>
+            <span>•</span>
+            <span>Jabatan: <b id="userJabatanText">-</b></span>
+            <span class="pill pill-site" id="userSitePill">SITE: -</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="btnOpenInputBon" class="btn btn-primary" onclick="openBonFormModal()">➕ Input Pengajuan Bon</button>
+        </div>
+      </section>
+
+      <div id="dueReminderBanner" class="due-banner" style="display:none;">
+        <span style="font-size:16px;">⏰</span>
+        <div id="dueReminderText"></div>
+      </div>
+
+      <section class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-lbl">Total Pengajuan</div>
+          <div class="stat-val" id="statTotalCount">0</div>
+          <div class="stat-sub" id="statTotalRp">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Menunggu ACC</div>
+          <div class="stat-val" style="color:#b45309;" id="statPendingCount">0</div>
+          <div class="stat-sub" id="statPendingRp">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Disetujui (Aktif)</div>
+          <div class="stat-val" style="color:#1d4ed8;" id="statApprovedCount">0</div>
+          <div class="stat-sub" id="statApprovedRp">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Jatuh Tempo / Lunas</div>
+          <div class="stat-val" style="color:#0f766e;" id="statDueLunasCount">0</div>
+          <div class="stat-sub" id="statDueSub">0 jatuh tempo</div>
+        </div>
+      </section>
+
+      <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="toolbar-row">
+          <div style="font-size:14px;font-weight:800;">Rekap Bon Saldo Kas Saya <span style="font-size:11.5px;font-weight:500;color:var(--muted);">(Klik baris untuk detail)</span></div>
+          <div class="filter-group" style="justify-content:flex-end;">
+            <select id="filterStatus" onchange="renderBonTable()">
+              <option value="ALL">Semua Status</option>
+              <option value="PENDING">PENDING</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="REJECTED">REJECTED</option>
+              <option value="LUNAS">LUNAS</option>
+              <option value="DIBATALKAN">DIBATALKAN</option>
+            </select>
+            <input id="filterQuery" type="search" placeholder="Cari keperluan / ID..." oninput="renderBonTable()" style="min-width:150px;" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center" style="width:42px;">No</th>
+                <th style="width:94px;">Tanggal</th>
+                <th class="num" style="width:120px;">Jumlah (Rp)</th>
+                <th>Keperluan</th>
+                <th style="width:105px;">Tgl Kembali</th>
+                <th class="center" style="width:110px;">Status</th>
+                <th>Catatan</th>
+                <th class="center" style="width:135px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bonTableBody">
+              <tr><td colspan="8" class="center" style="padding:20px;color:var(--muted);">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL INPUT / EDIT BON -->
+  <div id="modalBonForm" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalBonForm')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="bonFormTitle">➕ Input Pengajuan Bon Kas</span>
+        <button type="button" class="btn btn-sm btn-soft" onclick="closeModal('modalBonForm')">✕</button>
+      </div>
+      <form id="bonForm" onsubmit="handleBonFormSubmit(event)">
+        <div class="modal-body">
+          <input type="hidden" id="bonEditId" value="" />
+          <div class="form-field">
+            <label for="bonInputTanggal">Tanggal</label>
+            <input id="bonInputTanggal" type="text" readonly />
+          </div>
+          <div class="form-field">
+            <label for="bonInputJumlah">Jumlah (Rp) *</label>
+            <input id="bonInputJumlah" type="number" min="1000" step="100" placeholder="Contoh: 250000" oninput="updateRpPreview()" required />
+            <div id="bonRpPreview" class="rp-preview">Rp 0</div>
+          </div>
+          <div class="form-field">
+            <label for="bonInputKeperluan">Keperluan *</label>
+            <textarea id="bonInputKeperluan" rows="3" placeholder="Tuliskan keperluan pengajuan kas..." required></textarea>
+          </div>
+          <div class="form-field" style="margin-bottom:4px;">
+            <label for="bonInputTglKembali">Tanggal Pengembalian *</label>
+            <input id="bonInputTglKembali" type="date" required />
+          </div>
+          <div id="bonFormErr" class="hint-err"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-soft" onclick="closeModal('modalBonForm')">Batal</button>
+          <button type="submit" id="btnBonSubmit" class="btn btn-primary">📨 Ajukan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL BON -->
+  <div id="modalBonDetail" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalBonDetail')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>📄 Detail Bon Saldo Kas</span>
+        <button type="button" class="btn btn-sm btn-soft" onclick="closeModal('modalBonDetail')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="bonDetailContent" class="detail-grid"></div>
+      </div>
+      <div class="modal-foot" id="bonDetailFoot">
+        <button type="button" class="btn btn-soft" onclick="closeModal('modalBonDetail')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GANTI PASSWORD -->
+  <div id="modalChangePsw" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalChangePsw')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>🔑 Ganti Password</span>
+        <button type="button" class="btn btn-sm btn-soft" onclick="closeModal('modalChangePsw')">✕</button>
+      </div>
+      <form id="changePswForm" onsubmit="handleChangePswSubmit(event)">
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="cpswOld">Password Lama *</label>
+            <input id="cpswOld" type="password" required />
+          </div>
+          <div class="form-field">
+            <label for="cpswNew">Password Baru *</label>
+            <input id="cpswNew" type="password" minlength="3" required />
+          </div>
+          <div class="form-field" style="margin-bottom:4px;">
+            <label for="cpswConfirm">Konfirmasi Password Baru *</label>
+            <input id="cpswConfirm" type="password" minlength="3" required />
+          </div>
+          <div id="cpswErr" class="hint-err"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-soft" onclick="closeModal('modalChangePsw')">Batal</button>
+          <button type="submit" id="btnCpswSave" class="btn btn-primary">💾 Simpan Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOADING POPUP OVERLAY -->
+  <div id="loadingOverlay" class="loading-backdrop" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div id="loadingOverlayMsg" class="loading-msg">Memuat data...</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec";
+    const LS_SESSION_KEY = "bon_saldo_kas_session_v1";
+    const LS_GAS_URL_KEY = "bon_saldo_kas_gas_url_v1";
+
+    let currentSession = null;
+    let bonRows = [];
+    let pollTimer = null;
+    let lastStatusById = new Map();
+
+    const BON_MODAL_IDS = ["modalBonDetail", "modalBonForm", "modalChangePsw"];
+    let _lockedScrollY = 0;
+    let _modalStack = [];
+    let _skipNextPop = 0;
+
+    function _syncScrollLock() {
+      const hasOpen = !!document.querySelector(".modal-backdrop.open, .loading-backdrop.open");
+      if (hasOpen) {
+        if (!document.body.classList.contains("modal-open")) {
+          _lockedScrollY = window.scrollY || window.pageYOffset || 0;
+          document.body.style.top = `-${_lockedScrollY}px`;
+          document.body.classList.add("modal-open");
+        }
+      } else if (document.body.classList.contains("modal-open")) {
+        document.body.classList.remove("modal-open");
+        const restoreY = _lockedScrollY;
+        document.body.style.top = "";
+        _lockedScrollY = 0;
+        window.scrollTo(0, restoreY);
+      }
+    }
+
+    function showLoading(msg = "Memuat data...") {
+      const ov = document.getElementById("loadingOverlay");
+      const txt = document.getElementById("loadingOverlayMsg");
+      if (txt) txt.textContent = String(msg || "Memuat data...");
+      if (ov) ov.classList.add("open");
+      _syncScrollLock();
+    }
+
+    function hideLoading() {
+      const ov = document.getElementById("loadingOverlay");
+      if (ov) ov.classList.remove("open");
+      _syncScrollLock();
+    }
+
+    function getGasUrl() {
+      try {
+        const qp = new URLSearchParams(window.location.search || "");
+        const fromQ = (qp.get("gas") || "").trim();
+        if (fromQ) {
+          localStorage.setItem(LS_GAS_URL_KEY, fromQ);
+          return fromQ;
+        }
+        const saved = (localStorage.getItem(LS_GAS_URL_KEY) || "").trim();
+        if (saved) return saved;
+      } catch (_) {}
+      return DEFAULT_GAS_URL;
+    }
+
+    function todayParts() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return {
+        dmy: `${dd}/${mm}/${yyyy}`,
+        iso: `${yyyy}-${mm}-${dd}`,
+      };
+    }
+
+    function fmtDateSafe(disp, iso) {
+      const cleanIso = String(iso || "").trim();
+      const mIso = cleanIso.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (mIso) return `${String(mIso[3]).padStart(2, "0")}/${String(mIso[2]).padStart(2, "0")}/${mIso[1]}`;
+      const cleanDisp = String(disp || "").trim();
+      if (!cleanDisp || cleanDisp.startsWith("#") || /error/i.test(cleanDisp)) return "-";
+      const mDmy = cleanDisp.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+      if (mDmy) {
+        const yy = mDmy[3].length === 2 ? `20${mDmy[3]}` : mDmy[3];
+        return `${String(mDmy[1]).padStart(2, "0")}/${String(mDmy[2]).padStart(2, "0")}/${yy}`;
+      }
+      return cleanDisp;
+    }
+
+    function fmtRp(val) {
+      const n = Math.round(Number(val) || 0);
+      return "Rp " + n.toLocaleString("id-ID");
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, ms = 3200) {
+      const el = document.getElementById("toast");
+      el.textContent = String(msg || "");
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const wasOpen = el.classList.contains("open");
+      el.classList.add("open");
+      _modalStack = _modalStack.filter((x) => x !== id);
+      _modalStack.push(id);
+      _syncScrollLock();
+      if (!wasOpen) {
+        try {
+          if (window.location.protocol !== "file:") {
+            history.pushState({ bonModal: id }, "", `#modal-${encodeURIComponent(id)}`);
+          } else if (window.location.hash !== `#modal-${id}`) {
+            window.location.hash = `#modal-${id}`;
+          }
+        } catch (_) {}
+      }
+    }
+
+    function closeModal(id, fromPop = false) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+      _modalStack = _modalStack.filter((x) => x !== id);
+      _syncScrollLock();
+      if (!fromPop) {
+        try {
+          if (window.location.protocol !== "file:" && history.state && history.state.bonModal === id) {
+            _skipNextPop++;
+            setTimeout(() => { if (_skipNextPop > 0) _skipNextPop--; }, 300);
+            window.history.back();
+          } else if (window.location.protocol === "file:" && window.location.hash === `#modal-${id}`) {
+            _skipNextPop++;
+            setTimeout(() => { if (_skipNextPop > 0) _skipNextPop--; }, 300);
+            window.history.back();
+          }
+        } catch (_) {}
+      }
+    }
+
+    function _getTopOpenModalId() {
+      for (let i = _modalStack.length - 1; i >= 0; i--) {
+        const el = document.getElementById(_modalStack[i]);
+        if (el && el.classList.contains("open")) return _modalStack[i];
+      }
+      for (const id of BON_MODAL_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.classList.contains("open")) return id;
+      }
+      return "";
+    }
+
+    window.addEventListener("popstate", () => {
+      if (_skipNextPop > 0) {
+        _skipNextPop--;
+        return;
+      }
+      const topId = _getTopOpenModalId();
+      if (topId) {
+        closeModal(topId, true);
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      if (_skipNextPop > 0) {
+        _skipNextPop--;
+        return;
+      }
+      if (window.location.protocol === "file:") {
+        const topId = _getTopOpenModalId();
+        if (topId && window.location.hash !== `#modal-${topId}`) {
+          closeModal(topId, true);
+        }
+      }
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        const topId = _getTopOpenModalId();
+        if (topId) closeModal(topId, false);
+      }
+    });
+
+    document.addEventListener("touchmove", (ev) => {
+      if (!document.body.classList.contains("modal-open")) return;
+      if (!ev.target || !ev.target.closest || !ev.target.closest(".modal-body")) {
+        if (ev.cancelable) ev.preventDefault();
+      }
+    }, { passive: false });
+
+    function jsonpCall(baseUrl, params) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__bonKasJsonp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        const u = new URL(baseUrl);
+        Object.entries(params || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
+        });
+        u.searchParams.set("callback", cbName);
+        u.searchParams.set("_ts", String(Date.now()));
+        const sc = document.createElement("script");
+        let done = false;
+        const cleanup = () => {
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+        };
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error("Timeout menghubungi server"));
+        }, 14000);
+        window[cbName] = (data) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+        sc.onerror = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error("Gagal terhubung ke server"));
+        };
+        sc.src = u.toString();
+        document.body.appendChild(sc);
+      });
+    }
+
+    async function gasRpc(action, payload = {}, preferGet = false) {
+      const url = getGasUrl();
+      if (!url) throw new Error("URL server belum diatur");
+      if (preferGet) {
+        try {
+          const u = new URL(url);
+          u.searchParams.set("action", action);
+          Object.entries(payload || {}).forEach(([k, v]) => {
+            if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
+          });
+          u.searchParams.set("_ts", String(Date.now()));
+          const r = await fetch(u.toString(), { cache: "no-store" });
+          const txt = await r.text();
+          if (txt.trim().startsWith("{")) return JSON.parse(txt);
+        } catch (_) {}
+        return await jsonpCall(url, { action, ...payload });
+      }
+      try {
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, ...payload }),
+        });
+        const txt = await resp.text();
+        if (txt.trim().startsWith("{")) return JSON.parse(txt);
+      } catch (_) {}
+      return await jsonpCall(url, { action, ...payload });
+    }
+
+    function loadSavedSession() {
+      try {
+        const raw = localStorage.getItem(LS_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.nik) return parsed;
+      } catch (_) {}
+      return null;
+    }
+
+    function saveSession(user) {
+      currentSession = user;
+      try {
+        if (user) localStorage.setItem(LS_SESSION_KEY, JSON.stringify(user));
+        else localStorage.removeItem(LS_SESSION_KEY);
+      } catch (_) {}
+    }
+
+    async function handleLoginSubmit(ev) {
+      ev.preventDefault();
+      const nik = (document.getElementById("loginNik").value || "").trim();
+      const psw = document.getElementById("loginPassword").value || "";
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("btnLoginSubmit");
+      errEl.textContent = "";
+      btn.disabled = true;
+      showLoading("Memeriksa login & memuat data...");
+      try {
+        const res = await gasRpc("bon_kas_login", { nik, password: psw });
+        if (!res || !res.ok || !res.user) {
+          errEl.textContent = (res && res.error) || "Login gagal. Periksa NIK & Password.";
+          return;
+        }
+        saveSession(res.user);
+        enterAuthenticatedView();
+        await refreshBonList(true, true);
+        showToast(`Selamat datang, ${res.user.nama}`);
+      } catch (e) {
+        errEl.textContent = String(e?.message || e);
+      } finally {
+        btn.disabled = false;
+        hideLoading();
+      }
+    }
+
+    function logoutUser() {
+      saveSession(null);
+      bonRows = [];
+      lastStatusById.clear();
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      document.getElementById("mainSection").style.display = "none";
+      document.getElementById("topBarActions").style.display = "none";
+      document.getElementById("loginSection").style.display = "block";
+      document.getElementById("loginPassword").value = "";
+      showToast("Anda telah keluar");
+    }
+
+    function enterAuthenticatedView() {
+      if (!currentSession) return;
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("mainSection").style.display = "flex";
+      document.getElementById("topBarActions").style.display = "flex";
+      document.getElementById("userNamaText").textContent = currentSession.nama || currentSession.nik;
+      document.getElementById("userNikText").textContent = currentSession.nik || "-";
+      document.getElementById("userJabatanText").textContent = currentSession.jabatan || "KARYAWAN";
+      document.getElementById("userSitePill").textContent = `SITE: ${currentSession.site || "TSM"}`;
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (document.visibilityState !== "hidden") refreshBonList(false, true, false);
+      }, 25000);
+    }
+
+    async function refreshBonList(showLoaderToast = false, silent = false, withPopupLoader = showLoaderToast) {
+      if (!currentSession || !currentSession.nik) return;
+      const btn = document.getElementById("btnRefreshData");
+      if (btn && showLoaderToast) btn.disabled = true;
+      if (withPopupLoader) showLoading("Memuat data Bon Saldo Kas...");
+      try {
+        const res = await gasRpc("bon_kas_list", { nik: currentSession.nik }, true);
+        if (!res || !res.ok) {
+          if (!silent) showToast((res && res.error) || "Gagal memuat rekap Bon");
+          return;
+        }
+        const incoming = Array.isArray(res.rows) ? res.rows : [];
+        if (lastStatusById.size > 0) {
+          for (const r of incoming) {
+            const prev = lastStatusById.get(r.id_bon);
+            if (prev && prev !== r.status) {
+              showToast(`🔔 Status Bon ${fmtRp(r.jumlah)} (${r.keperluan}) berubah: ${prev} → ${r.status}`, 4500);
+            }
+          }
+        }
+        lastStatusById = new Map(incoming.map((r) => [r.id_bon, r.status]));
+        bonRows = incoming;
+        renderBonTable();
+        if (showLoaderToast && !silent) showToast("Rekap Bon diperbarui");
+      } catch (e) {
+        if (!silent) showToast(String(e?.message || e));
+      } finally {
+        if (btn) btn.disabled = false;
+        if (withPopupLoader) hideLoading();
+      }
+    }
+
+    function statusBadgeHtml(st) {
+      const u = String(st || "PENDING").toUpperCase();
+      if (u === "APPROVED") return '<span class="pill pill-approved">APPROVED</span>';
+      if (u === "REJECTED") return '<span class="pill pill-rejected">REJECTED</span>';
+      if (u === "LUNAS") return '<span class="pill pill-lunas">LUNAS</span>';
+      if (u === "DIBATALKAN") return '<span class="pill pill-batal">DIBATALKAN</span>';
+      return '<span class="pill pill-pending">PENDING</span>';
+    }
+
+    function computeLocalDueState(row) {
+      const st = String(row.status || "").toUpperCase();
+      if (st === "LUNAS" || st === "REJECTED" || st === "DIBATALKAN") return "DONE";
+      const kmb = String(row.tgl_kembali_iso || "");
+      const tod = todayParts().iso;
+      if (kmb && kmb === tod) return "DUE_TODAY";
+      if (kmb && kmb < tod) return "OVERDUE";
+      return "UPCOMING";
+    }
+
+    function renderBonTable() {
+      const tbody = document.getElementById("bonTableBody");
+      const stFilter = (document.getElementById("filterStatus").value || "ALL").toUpperCase();
+      const q = (document.getElementById("filterQuery").value || "").trim().toLowerCase();
+
+      let sumAll = 0, cntPend = 0, sumPend = 0, cntApp = 0, sumApp = 0, cntLunas = 0, dueMsgs = [], hasOverdue = false;
+      for (const r of bonRows) {
+        const amt = Number(r.jumlah) || 0;
+        const st = String(r.status || "PENDING").toUpperCase();
+        const kmbFmt = fmtDateSafe(r.tgl_kembali, r.tgl_kembali_iso);
+        if (st !== "REJECTED" && st !== "DIBATALKAN") sumAll += amt;
+        if (st === "PENDING") { cntPend++; sumPend += amt; }
+        if (st === "APPROVED") { cntApp++; sumApp += amt; }
+        if (st === "LUNAS") cntLunas++;
+        const dueSt = computeLocalDueState(r);
+        if (dueSt === "DUE_TODAY") {
+          dueMsgs.push(`Hari ini jadwal pengembalian <b>${fmtRp(amt)}</b> (${esc(r.keperluan)})`);
+        } else if (dueSt === "OVERDUE") {
+          hasOverdue = true;
+          dueMsgs.push(`Terlambat pengembalian <b>${fmtRp(amt)}</b> (${esc(r.keperluan)} — ${esc(kmbFmt)})`);
+        }
+      }
+
+      document.getElementById("statTotalCount").textContent = String(bonRows.length);
+      document.getElementById("statTotalRp").textContent = fmtRp(sumAll);
+      document.getElementById("statPendingCount").textContent = String(cntPend);
+      document.getElementById("statPendingRp").textContent = fmtRp(sumPend);
+      document.getElementById("statApprovedCount").textContent = String(cntApp);
+      document.getElementById("statApprovedRp").textContent = fmtRp(sumApp);
+      document.getElementById("statDueLunasCount").textContent = `${dueMsgs.length} / ${cntLunas}`;
+      document.getElementById("statDueSub").textContent = `${dueMsgs.length} jatuh tempo`;
+
+      const banner = document.getElementById("dueReminderBanner");
+      const bannerTxt = document.getElementById("dueReminderText");
+      if (dueMsgs.length > 0) {
+        banner.style.display = "flex";
+        banner.classList.toggle("overdue", hasOverdue);
+        bannerTxt.innerHTML = `<div><b>Jadwal Pengembalian Bon Kas:</b></div><ul style="margin:4px 0 0 18px;padding:0;">${dueMsgs.map((m) => `<li>${m}</li>`).join("")}</ul>`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      const filtered = bonRows.filter((r) => {
+        if (stFilter !== "ALL" && String(r.status || "").toUpperCase() !== stFilter) return false;
+        if (q) {
+          const hay = `${r.id_bon} ${r.keperluan} ${r.catatan_approval} ${r.tanggal}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="center" style="padding:20px;color:var(--muted);">Belum ada data Bon Kas. Klik <b>➕ Input Pengajuan Bon</b> untuk mengajukan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, idx) => {
+        const st = String(r.status || "PENDING").toUpperCase();
+        const isPending = st === "PENDING";
+        const dueSt = computeLocalDueState(r);
+        const rowCls = dueSt === "OVERDUE" ? "row-overdue" : (dueSt === "DUE_TODAY" ? "row-due" : "");
+        const tglFmt = fmtDateSafe(r.tanggal, r.tgl_iso);
+        const kmbFmt = fmtDateSafe(r.tgl_kembali, r.tgl_kembali_iso);
+        const catTxt = r.catatan_approval || "-";
+        const actHtml = isPending
+          ? `<div style="display:flex;gap:4px;justify-content:center;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="event.stopPropagation();openEditBonModal('${esc(r.id_bon)}')">✏️ Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation();cancelBonEntry('${esc(r.id_bon)}')">✖ Batal</button>
+            </div>`
+          : `<span style="font-size:11px;color:var(--muted);">🔒 Terkunci</span>`;
+        return `<tr class="${rowCls}" onclick="openBonDetailModal('${esc(r.id_bon)}')">
+          <td class="center">${idx + 1}</td>
+          <td style="white-space:nowrap;">${esc(tglFmt)}</td>
+          <td class="num">${esc(fmtRp(r.jumlah))}</td>
+          <td>${esc(r.keperluan)}</td>
+          <td style="white-space:nowrap;">${esc(kmbFmt)}</td>
+          <td class="center">${statusBadgeHtml(st)}</td>
+          <td>${esc(catTxt)}</td>
+          <td class="center">${actHtml}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function openBonDetailModal(idBon) {
+      const r = bonRows.find((x) => x.id_bon === idBon);
+      if (!r) return;
+      const st = String(r.status || "PENDING").toUpperCase();
+      const tglFmt = fmtDateSafe(r.tanggal, r.tgl_iso);
+      const kmbFmt = fmtDateSafe(r.tgl_kembali, r.tgl_kembali_iso);
+      const box = document.getElementById("bonDetailContent");
+      const foot = document.getElementById("bonDetailFoot");
+      box.innerHTML = `
+        <div class="detail-lbl">ID Bon</div><div class="detail-val">${esc(r.id_bon || "-")}</div>
+        <div class="detail-lbl">Tanggal</div><div class="detail-val">${esc(tglFmt)}</div>
+        <div class="detail-lbl">Nama / NIK</div><div class="detail-val">${esc(r.nama || currentSession?.nama || "-")} (${esc(r.nik || "-")})</div>
+        <div class="detail-lbl">Site</div><div class="detail-val">${esc(r.site || "-")}</div>
+        <div class="detail-lbl">Jumlah</div><div class="detail-val" style="color:var(--primary);font-weight:800;">${esc(fmtRp(r.jumlah))}</div>
+        <div class="detail-lbl">Keperluan</div><div class="detail-val">${esc(r.keperluan || "-")}</div>
+        <div class="detail-lbl">Tgl Pengembalian</div><div class="detail-val">${esc(kmbFmt)}</div>
+        <div class="detail-lbl">Status</div><div class="detail-val">${statusBadgeHtml(st)}</div>
+        <div class="detail-lbl">Catatan</div><div class="detail-val">${esc(r.catatan_approval || "-")}</div>
+        <div class="detail-lbl">Diproses Oleh</div><div class="detail-val">${esc(r.approved_by || "-")}</div>
+        <div class="detail-lbl">Waktu Diproses</div><div class="detail-val">${esc(r.approved_at || "-")}</div>
+      `;
+      if (st === "PENDING") {
+        foot.innerHTML = `
+          <button type="button" class="btn btn-soft" onclick="closeModal('modalBonDetail')">Tutup</button>
+          <button type="button" class="btn btn-soft" onclick="closeModal('modalBonDetail');openEditBonModal('${esc(r.id_bon)}')">✏️ Edit</button>
+          <button type="button" class="btn btn-danger" onclick="closeModal('modalBonDetail');cancelBonEntry('${esc(r.id_bon)}')">✖ Batal Bon</button>
+        `;
+      } else {
+        foot.innerHTML = `<button type="button" class="btn btn-soft" onclick="closeModal('modalBonDetail')">Tutup</button>`;
+      }
+      openModal("modalBonDetail");
+    }
+
+    function updateRpPreview() {
+      const val = Number(document.getElementById("bonInputJumlah").value || 0);
+      document.getElementById("bonRpPreview").textContent = fmtRp(val);
+    }
+
+    function openBonFormModal() {
+      const tod = todayParts();
+      document.getElementById("bonFormTitle").textContent = "➕ Input Pengajuan Bon Kas";
+      document.getElementById("bonEditId").value = "";
+      document.getElementById("bonInputTanggal").value = tod.dmy;
+      document.getElementById("bonInputJumlah").value = "";
+      document.getElementById("bonInputKeperluan").value = "";
+      document.getElementById("bonInputTglKembali").value = tod.iso;
+      document.getElementById("bonFormErr").textContent = "";
+      document.getElementById("btnBonSubmit").textContent = "📨 Ajukan";
+      updateRpPreview();
+      openModal("modalBonForm");
+    }
+
+    function openEditBonModal(idBon) {
+      const row = bonRows.find((r) => r.id_bon === idBon);
+      if (!row) return;
+      if (String(row.status || "").toUpperCase() !== "PENDING") {
+        showToast("Bon sudah diproses, tidak bisa diedit lagi!");
+        return;
+      }
+      document.getElementById("bonFormTitle").textContent = "✏️ Edit Pengajuan Bon Kas";
+      document.getElementById("bonEditId").value = row.id_bon;
+      document.getElementById("bonInputTanggal").value = fmtDateSafe(row.tanggal, row.tgl_iso) || todayParts().dmy;
+      document.getElementById("bonInputJumlah").value = String(row.jumlah || "");
+      document.getElementById("bonInputKeperluan").value = row.keperluan || "";
+      document.getElementById("bonInputTglKembali").value = row.tgl_kembali_iso || todayParts().iso;
+      document.getElementById("bonFormErr").textContent = "";
+      document.getElementById("btnBonSubmit").textContent = "💾 Simpan Perubahan";
+      updateRpPreview();
+      openModal("modalBonForm");
+    }
+
+    async function handleBonFormSubmit(ev) {
+      ev.preventDefault();
+      if (!currentSession) return;
+      const editId = (document.getElementById("bonEditId").value || "").trim();
+      const jumlah = Math.round(Number(document.getElementById("bonInputJumlah").value || 0));
+      const keperluan = (document.getElementById("bonInputKeperluan").value || "").trim();
+      const tgl_kembali = (document.getElementById("bonInputTglKembali").value || "").trim();
+      const errEl = document.getElementById("bonFormErr");
+      const btn = document.getElementById("btnBonSubmit");
+      errEl.textContent = "";
+      if (jumlah <= 0) { errEl.textContent = "Jumlah Rp harus lebih dari 0"; return; }
+      if (!keperluan) { errEl.textContent = "Keperluan wajib diisi"; return; }
+      if (!tgl_kembali) { errEl.textContent = "Tanggal pengembalian wajib dipilih"; return; }
+
+      btn.disabled = true;
+      showLoading(editId ? "Menyimpan perubahan pengajuan..." : "Mengirim pengajuan Bon...");
+      try {
+        const action = editId ? "bon_kas_edit" : "bon_kas_submit";
+        const payload = {
+          id_bon: editId || undefined,
+          nik: currentSession.nik,
+          nama: currentSession.nama,
+          site: currentSession.site,
+          jumlah,
+          keperluan,
+          tgl_kembali,
+        };
+        const res = await gasRpc(action, payload);
+        if (!res || !res.ok) {
+          errEl.textContent = (res && res.error) || "Gagal menyimpan pengajuan Bon";
+          return;
+        }
+        closeModal("modalBonForm");
+        await refreshBonList(false, true, false);
+        showToast(editId ? "Pengajuan Bon diperbarui" : "Pengajuan Bon Kas berhasil dikirim");
+      } catch (e) {
+        errEl.textContent = String(e?.message || e);
+      } finally {
+        btn.disabled = false;
+        hideLoading();
+      }
+    }
+
+    async function cancelBonEntry(idBon) {
+      if (!currentSession) return;
+      const row = bonRows.find((r) => r.id_bon === idBon);
+      if (!row || String(row.status || "").toUpperCase() !== "PENDING") {
+        showToast("Bon sudah diproses, tidak dapat dibatalkan!");
+        return;
+      }
+      if (!window.confirm(`Batalkan pengajuan Bon ${fmtRp(row.jumlah)} (${row.keperluan})?`)) return;
+      showLoading("Membatalkan pengajuan Bon...");
+      try {
+        const res = await gasRpc("bon_kas_cancel", { id_bon: idBon, nik: currentSession.nik });
+        if (!res || !res.ok) {
+          showToast((res && res.error) || "Gagal membatalkan Bon");
+          return;
+        }
+        await refreshBonList(false, true, false);
+        showToast("Pengajuan Bon berhasil dibatalkan");
+      } catch (e) {
+        showToast(String(e?.message || e));
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function openChangePasswordModal() {
+      document.getElementById("cpswOld").value = "";
+      document.getElementById("cpswNew").value = "";
+      document.getElementById("cpswConfirm").value = "";
+      document.getElementById("cpswErr").textContent = "";
+      openModal("modalChangePsw");
+    }
+
+    async function handleChangePswSubmit(ev) {
+      ev.preventDefault();
+      if (!currentSession) return;
+      const oldP = document.getElementById("cpswOld").value || "";
+      const newP = document.getElementById("cpswNew").value || "";
+      const confP = document.getElementById("cpswConfirm").value || "";
+      const errEl = document.getElementById("cpswErr");
+      const btn = document.getElementById("btnCpswSave");
+      errEl.textContent = "";
+      if (newP !== confP) { errEl.textContent = "Konfirmasi password baru tidak sama"; return; }
+      btn.disabled = true;
+      showLoading("Menyimpan password baru...");
+      try {
+        const res = await gasRpc("bon_kas_change_password", {
+          nik: currentSession.nik,
+          old_password: oldP,
+          new_password: newP,
+        });
+        if (!res || !res.ok) {
+          errEl.textContent = (res && res.error) || "Gagal mengganti password";
+          return;
+        }
+        closeModal("modalChangePsw");
+        showToast("Password berhasil diganti");
+      } catch (e) {
+        errEl.textContent = String(e?.message || e);
+      } finally {
+        btn.disabled = false;
+        hideLoading();
+      }
+    }
+
+    (function init() {
+      const saved = loadSavedSession();
+      if (saved) {
+        currentSession = saved;
+        enterAuthenticatedView();
+        refreshBonList(false, true, true);
+      }
+    })();
+  </script>
+</body>
+</html>
