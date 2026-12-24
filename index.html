@@ -29,16 +29,31 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       font-size: 13px;
     }
     .app-wrap {
-      max-width: 980px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
       padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #mainSection {
+      flex: 1 0 auto;
+    }
+    .bon-list-card {
+      flex: 1 0 auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -208,7 +223,9 @@
     }
     .table-wrap {
       width: 100%;
+      flex: 1 0 auto;
       overflow-x: auto;
+      overflow-y: visible;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: #fff;
@@ -260,11 +277,20 @@
       box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
       overflow: hidden;
       max-height: 92vh;
+      max-height: 90dvh;
       display: flex;
       flex-direction: column;
       touch-action: pan-y;
     }
+    .modal-box > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
     .modal-head {
+      flex-shrink: 0;
       padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       background: #f8fafc;
@@ -275,6 +301,8 @@
       font-size: 14px;
     }
     .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
       padding: 14px;
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -290,6 +318,7 @@
       touch-action: none;
     }
     .modal-foot {
+      flex-shrink: 0;
       padding: 10px 14px;
       border-top: 1px solid var(--border);
       background: #f8fafc;
@@ -407,6 +436,10 @@
         </div>
         <div id="loginError" class="hint-err"></div>
         <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">🔐 Masuk</button>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span style="font-size:12px;color:var(--muted);">Belum punya akun Bon Kas?</span>
+          <button type="button" id="btnOpenRegister" class="btn btn-soft btn-sm" onclick="openRegisterModal()">📝 Daftar</button>
+        </div>
       </form>
     </section>
 
@@ -455,7 +488,7 @@
         </div>
       </section>
 
-      <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+      <section class="card bon-list-card">
         <div class="toolbar-row">
           <div style="font-size:14px;font-weight:800;">Rekap Bon Saldo Kas Saya <span style="font-size:11.5px;font-weight:500;color:var(--muted);">(Klik baris untuk detail)</span></div>
           <div class="filter-group" style="justify-content:flex-end;">
@@ -578,6 +611,61 @@
     </div>
   </div>
 
+  <!-- MODAL DAFTAR AKUN BARU -->
+  <div id="modalRegisterUser" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalRegisterUser')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>📝 Daftar Akun Bon Saldo Kas</span>
+        <button type="button" class="btn btn-sm btn-soft" onclick="closeModal('modalRegisterUser')">✕</button>
+      </div>
+      <form id="registerForm" onsubmit="handleRegisterSubmit(event)">
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="regNik">NIK *</label>
+            <input id="regNik" type="text" placeholder="Contoh: 02002102" autocomplete="off" required />
+          </div>
+          <div class="form-field">
+            <label for="regNama">Nama Lengkap *</label>
+            <input id="regNama" type="text" placeholder="Nama lengkap karyawan" style="text-transform:uppercase;" autocomplete="off" required />
+          </div>
+          <div class="form-field">
+            <label for="regSite">Site *</label>
+            <select id="regSite" required></select>
+          </div>
+          <div class="form-field">
+            <label for="regJabatan">Jabatan *</label>
+            <input id="regJabatan" type="text" list="regJabatanList" placeholder="TEKNISI / DRIVER / CS" style="text-transform:uppercase;" autocomplete="off" required />
+            <datalist id="regJabatanList">
+              <option value="TEKNISI"></option>
+              <option value="DRIVER"></option>
+              <option value="HELPER"></option>
+              <option value="STAFF PART"></option>
+              <option value="CS"></option>
+              <option value="ADMIN"></option>
+            </datalist>
+          </div>
+          <div class="form-field">
+            <label for="regNoWa">No WA (Opsional)</label>
+            <input id="regNoWa" type="tel" placeholder="08..." autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label for="regPassword">Password *</label>
+            <input id="regPassword" type="password" minlength="3" placeholder="Minimal 3 karakter" autocomplete="new-password" required />
+          </div>
+          <div class="form-field" style="margin-bottom:4px;">
+            <label for="regPasswordConfirm">Konfirmasi Password *</label>
+            <input id="regPasswordConfirm" type="password" minlength="3" placeholder="Ulangi password" autocomplete="new-password" required />
+          </div>
+          <div id="regError" class="hint-err"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-soft" onclick="closeModal('modalRegisterUser')">Batal</button>
+          <button type="submit" id="btnRegisterSubmit" class="btn btn-primary">📝 Daftar Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- LOADING POPUP OVERLAY -->
   <div id="loadingOverlay" class="loading-backdrop" role="status" aria-live="polite">
     <div class="loading-card">
@@ -598,7 +686,28 @@
     let pollTimer = null;
     let lastStatusById = new Map();
 
-    const BON_MODAL_IDS = ["modalBonDetail", "modalBonForm", "modalChangePsw"];
+    const BON_MODAL_IDS = ["modalBonDetail", "modalBonForm", "modalChangePsw", "modalRegisterUser"];
+    const SITE_LIST = [
+      ["ABN","AMBON"],["ACH","ACEH"],["BAU","PSR BAU-BAU"],["BDG","BANDUNG"],["BDU","BANDUNG UTARA"],
+      ["BGR","BOGOR"],["BJN","BOJONEGORO"],["BKL","BENGKULU"],["BKS","BEKASI"],["BKT","PSR BUKITTINGGI"],
+      ["BMA","PSR BIMA"],["BMS","BANJARMASIN"],["BNJ","BANJARMASIN"],["BPN","BALIKPAPAN"],["BRU","PSR BERAU"],
+      ["BTA","PSR BATURAJA"],["BTM","BATAM"],["BWI","BANYUWANGI"],["CDG","CIDENG"],["CGN","CILEGON"],
+      ["CKR","CIKARANG"],["CLP","PSR CILACAP"],["CRB","CIREBON"],["DPK","DEPOK"],["DPS","DENPASAR"],
+      ["ECS","ELECTRONIC CITY SCBD"],["FLS","PSR FLORES"],["GTO","GORONTALO"],["HYP","HYPERSTORE"],["JBI","JAMBI"],
+      ["JBR","JEMBER"],["JBS","SLIPI"],["JKT","JAKARTA"],["JSL","JAKARTA SELATAN"],["JSS","PRINCE CENTER BUILDING"],
+      ["JTR","JAKARTA TIMUR"],["KDI","KENDARI"],["KDR","KEDIRI"],["KDS","KUDUS"],["KLT","KLATEN"],
+      ["KOM","SHOWROOM KUDUS OMAH MODE"],["KPG","KUPANG"],["KYA","PSR KAYU AGUNG"],["LBN","PSR LABUAN"],["LHT","PSR LAHAT"],
+      ["LLG","PSR LUBUK LINGGAU"],["LPB","LUAR PULAU BARAT"],["LPG","LAMPUNG"],["LPO","LUAR PULAU TIMUR (TOKO)"],["LPT","LUAR PULAU TIMUR"],
+      ["MAK","MAKASSAR"],["MAN","MANADO"],["MBO","PSR MUARA BUNGO"],["MDN","MEDAN"],["MDO","MANADO"],
+      ["MDU","MADIUN"],["MGL","MAGELANG"],["MLG","MALANG"],["MTJ","MEDAN TANJUNG MORAWA"],["MTO","PSR METRO"],
+      ["MTR","MATARAM"],["PDG","PADANG"],["PJT","PUSAT JAKARTA"],["PKB","PEKANBARU"],["PKL","PEKALONGAN"],
+      ["PLB","PALEMBANG"],["PLJ","PALEMBANG GBJ JAMBI"],["PLU","PALU"],["PMK","PSR PAMEKASAN"],["PNP","PANGKAL PINANG"],
+      ["PPS","PALEMBANG STAR"],["PRB","PSR PROBOLINGGO"],["PRK","PASURUAN"],["PST","PUSAT KUDUS SIDOREKSO"],["PTK","PONTIANAK"],
+      ["PWT","PURWOKERTO"],["RTP","RANTAU PRAPAT"],["SBN","SUBANG"],["SBU","SURABAYA UTARA"],["SBW","PSR SUMBAWA"],
+      ["SBY","SURABAYA"],["SKB","SUKABUMI"],["SKD","SHOWROOM KEDUNGDORO"],["SLO","SOLO"],["SMD","SAMARINDA"],
+      ["SMG","SEMARANG"],["SMP","SEMARANG PENGGARON"],["SYG","SAYUNG"],["TGL","PSR TEGAL"],["TGR","TANGERANG"],
+      ["TGT","PSR TANAH GROGOT"],["TRK","PSR TARAKAN"],["TSM","TASIKMALAYA"],["TTE","PSR TERNATE"],["YOG","YOGYAKARTA"]
+    ];
     let _lockedScrollY = 0;
     let _modalStack = [];
     let _skipNextPop = 0;
@@ -891,6 +1000,82 @@
         enterAuthenticatedView();
         await refreshBonList(true, true);
         showToast(`Selamat datang, ${res.user.nama}`);
+      } catch (e) {
+        errEl.textContent = String(e?.message || e);
+      } finally {
+        btn.disabled = false;
+        hideLoading();
+      }
+    }
+
+    function _populateRegisterSiteSelect() {
+      const sel = document.getElementById("regSite");
+      if (!sel || sel.options.length > 0) return;
+      sel.innerHTML = SITE_LIST.map(([code, desc]) => `<option value="${esc(code)}">${esc(code)} - ${esc(desc)}</option>`).join("");
+    }
+
+    function _normNikCompare(v) {
+      const s = String(v || "").replace(/^'+/, "").trim().toUpperCase();
+      return /^\d+$/.test(s) ? (s.replace(/^0+/, "") || "0") : s;
+    }
+
+    function openRegisterModal() {
+      _populateRegisterSiteSelect();
+      document.getElementById("registerForm").reset();
+      document.getElementById("regError").textContent = "";
+      let defSite = "TSM";
+      try {
+        const qp = new URLSearchParams(window.location.search || "");
+        const sParam = String(qp.get("site") || "").trim().toUpperCase();
+        if (sParam && SITE_LIST.some(([c]) => c === sParam)) defSite = sParam;
+      } catch (_) {}
+      document.getElementById("regSite").value = defSite;
+      const typedNik = (document.getElementById("loginNik")?.value || "").trim();
+      if (typedNik) document.getElementById("regNik").value = typedNik;
+      openModal("modalRegisterUser");
+      setTimeout(() => document.getElementById("regNik")?.focus(), 80);
+    }
+
+    async function handleRegisterSubmit(ev) {
+      ev.preventDefault();
+      const nik = (document.getElementById("regNik").value || "").trim().replace(/^'+/, "");
+      const nama = (document.getElementById("regNama").value || "").trim().toUpperCase();
+      const site = (document.getElementById("regSite").value || "TSM").trim().toUpperCase() || "TSM";
+      const jabatan = (document.getElementById("regJabatan").value || "TEKNISI").trim().toUpperCase() || "TEKNISI";
+      const noWa = (document.getElementById("regNoWa").value || "").trim().replace(/^'+/, "");
+      const psw = document.getElementById("regPassword").value || "";
+      const psw2 = document.getElementById("regPasswordConfirm").value || "";
+      const errEl = document.getElementById("regError");
+      const btn = document.getElementById("btnRegisterSubmit");
+      errEl.textContent = "";
+      if (!nik || !nama) { errEl.textContent = "NIK dan Nama Lengkap wajib diisi."; return; }
+      if (psw.length < 3) { errEl.textContent = "Password minimal 3 karakter."; return; }
+      if (psw !== psw2) { errEl.textContent = "Konfirmasi password tidak cocok."; return; }
+      btn.disabled = true;
+      showLoading("Mendaftarkan akun baru...");
+      try {
+        let res = await gasRpc("bon_kas_register", { nik, nama, site, jabatan, no_wa: noWa, password: psw });
+        if (res && !res.ok && /unknown/i.test(String(res.error || ""))) {
+          const uRes = await gasRpc("bon_kas_users_list", {}, true).catch(() => null);
+          const uList = Array.isArray(uRes?.users) ? uRes.users : [];
+          const dup = uList.find((u) => _normNikCompare(u.nik) === _normNikCompare(nik));
+          if (dup) {
+            errEl.textContent = `NIK ${nik} sudah terdaftar! Silakan login menggunakan password Anda.`;
+            return;
+          }
+          res = await gasRpc("bon_kas_user_save", { nik, nama, site, jabatan, status: "AKTIF", no_wa: noWa, password: psw });
+        }
+        if (!res || !res.ok) {
+          errEl.textContent = (res && res.error) || "Gagal mendaftarkan akun baru.";
+          return;
+        }
+        const registeredUser = res.user || { nik, nama, site, jabatan, status: "AKTIF", no_wa: noWa };
+        closeModal("modalRegisterUser");
+        if (document.getElementById("loginNik")) document.getElementById("loginNik").value = registeredUser.nik || nik;
+        saveSession(registeredUser);
+        enterAuthenticatedView();
+        await refreshBonList(false, true, false);
+        showToast(`Pendaftaran berhasil! Selamat datang, ${registeredUser.nama}`);
       } catch (e) {
         errEl.textContent = String(e?.message || e);
       } finally {
