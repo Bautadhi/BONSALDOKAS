@@ -620,7 +620,7 @@
           </div>
           <div class="form-field" style="margin-bottom:4px;">
             <label for="bonInputTglKembali">Tanggal Pengembalian *</label>
-            <input id="bonInputTglKembali" type="date" required />
+            <input id="bonInputTglKembali" type="date" required oninvalid="this.setCustomValidity('Tanggal pengembalian wajib diisi!')" oninput="this.setCustomValidity('')" onchange="this.setCustomValidity('')" />
           </div>
           <div id="bonFormErr" class="hint-err"></div>
         </div>
@@ -1440,7 +1440,9 @@
       document.getElementById("bonInputTanggal").value = tod.dmy;
       document.getElementById("bonInputJumlah").value = "";
       document.getElementById("bonInputKeperluan").value = "";
-      document.getElementById("bonInputTglKembali").value = tod.iso;
+      const kmbInp = document.getElementById("bonInputTglKembali");
+      kmbInp.value = "";
+      if (typeof kmbInp.setCustomValidity === "function") kmbInp.setCustomValidity("");
       document.getElementById("bonFormErr").textContent = "";
       document.getElementById("btnBonSubmit").textContent = "📨 Ajukan";
       updateRpPreview();
@@ -1460,7 +1462,9 @@
       const amt = Math.round(Number(row.jumlah) || 0);
       document.getElementById("bonInputJumlah").value = amt > 0 ? formatThousandsDot(amt) : "";
       document.getElementById("bonInputKeperluan").value = row.keperluan || "";
-      document.getElementById("bonInputTglKembali").value = row.tgl_kembali_iso || todayParts().iso;
+      const kmbInp = document.getElementById("bonInputTglKembali");
+      kmbInp.value = row.tgl_kembali_iso || "";
+      if (typeof kmbInp.setCustomValidity === "function") kmbInp.setCustomValidity("");
       document.getElementById("bonFormErr").textContent = "";
       document.getElementById("btnBonSubmit").textContent = "💾 Simpan Perubahan";
       updateRpPreview();
@@ -1473,13 +1477,19 @@
       const editId = (document.getElementById("bonEditId").value || "").trim();
       const jumlah = parseNominalRp(document.getElementById("bonInputJumlah").value);
       const keperluan = (document.getElementById("bonInputKeperluan").value || "").trim();
-      const tgl_kembali = (document.getElementById("bonInputTglKembali").value || "").trim();
+      const kmbEl = document.getElementById("bonInputTglKembali");
+      const tgl_kembali = (kmbEl?.value || "").trim();
       const errEl = document.getElementById("bonFormErr");
       const btn = document.getElementById("btnBonSubmit");
       errEl.textContent = "";
       if (jumlah <= 0) { errEl.textContent = "Jumlah Rp harus lebih dari 0"; return; }
       if (!keperluan) { errEl.textContent = "Keperluan wajib diisi"; return; }
-      if (!tgl_kembali) { errEl.textContent = "Tanggal pengembalian wajib dipilih"; return; }
+      if (!tgl_kembali) {
+        errEl.textContent = "Tanggal pengembalian wajib diisi!";
+        showToast("Tanggal pengembalian wajib diisi!");
+        if (kmbEl) kmbEl.focus();
+        return;
+      }
 
       btn.disabled = true;
       showLoading(editId ? "Menyimpan perubahan pengajuan..." : "Mengirim pengajuan Bon...");
