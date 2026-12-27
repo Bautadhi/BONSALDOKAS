@@ -1480,7 +1480,6 @@
       const kmbEl = document.getElementById("bonInputTglKembali");
       const tgl_kembali = (kmbEl?.value || "").trim();
       const errEl = document.getElementById("bonFormErr");
-      const btn = document.getElementById("btnBonSubmit");
       errEl.textContent = "";
       if (jumlah <= 0) { errEl.textContent = "Jumlah Rp harus lebih dari 0"; return; }
       if (!keperluan) { errEl.textContent = "Keperluan wajib diisi"; return; }
@@ -1491,33 +1490,73 @@
         return;
       }
 
-      btn.disabled = true;
-      showLoading(editId ? "Menyimpan perubahan pengajuan..." : "Mengirim pengajuan Bon...");
-      try {
-        const action = editId ? "bon_kas_edit" : "bon_kas_submit";
-        const payload = {
-          id_bon: editId || undefined,
-          nik: currentSession.nik,
-          nama: currentSession.nama,
-          site: currentSession.site,
+      const action = editId ? "bon_kas_edit" : "bon_kas_submit";
+      const payload = {
+        id_bon: editId || undefined,
+        nik: currentSession.nik,
+        nama: currentSession.nama,
+        site: currentSession.site,
+        jumlah,
+        keperluan,
+        tgl_kembali,
+      };
+
+      const prevRowsSnapshot = bonRows.map((r) => ({ ...r }));
+      const prevStatusSnapshot = new Map(lastStatusById);
+      const tod = todayParts();
+      const kmbDmy = fmtDateSafe("", tgl_kembali) || tgl_kembali;
+      const tempId = editId || `TMP_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+      if (editId) {
+        bonRows = bonRows.map((r) => (
+          r.id_bon === editId
+            ? { ...r, jumlah, keperluan, tgl_kembali: kmbDmy, tgl_kembali_iso: tgl_kembali }
+            : r
+        ));
+      } else {
+        const optimisticRow = {
+          id_bon: tempId,
+          tanggal: tod.dmy,
+          tgl_iso: tod.iso,
+          nik: currentSession.nik || "",
+          nama: currentSession.nama || "",
+          site: currentSession.site || "TSM",
           jumlah,
           keperluan,
-          tgl_kembali,
+          tgl_kembali: kmbDmy,
+          tgl_kembali_iso: tgl_kembali,
+          status: "PENDING",
+          catatan_approval: "",
+          approved_by: "",
+          approved_at: "",
+          __optimistic: true,
         };
-        const res = await gasRpc(action, payload);
-        if (!res || !res.ok) {
-          errEl.textContent = (res && res.error) || "Gagal menyimpan pengajuan Bon";
-          return;
-        }
-        closeModal("modalBonForm");
-        await refreshBonList(false, true, false);
-        showToast(editId ? "Pengajuan Bon diperbarui" : "Pengajuan Bon Kas berhasil dikirim");
-      } catch (e) {
-        errEl.textContent = String(e?.message || e);
-      } finally {
-        btn.disabled = false;
-        hideLoading();
+        bonRows = [optimisticRow, ...bonRows];
+        lastStatusById.set(tempId, "PENDING");
       }
+
+      closeModal("modalBonForm");
+      renderBonTable();
+      showToast(editId ? "Pengajuan Bon diperbarui" : "Pengajuan Bon Kas dikirim", 2000);
+
+      (async () => {
+        try {
+          const res = await gasRpc(action, payload);
+          if (!res || !res.ok) {
+            bonRows = prevRowsSnapshot;
+            lastStatusById = prevStatusSnapshot;
+            renderBonTable();
+            showToast(`❌ ${(res && res.error) || "Gagal menyimpan pengajuan Bon"}`, 4000);
+            return;
+          }
+          await refreshBonList(false, true, false);
+        } catch (e) {
+          bonRows = prevRowsSnapshot;
+          lastStatusById = prevStatusSnapshot;
+          renderBonTable();
+          showToast(`❌ ${String(e?.message || e || "Gagal menyimpan pengajuan Bon")}`, 4000);
+        }
+      })();
     }
 
     function cancelBonEntry(idBon) {
